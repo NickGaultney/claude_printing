@@ -1,0 +1,24 @@
+# Your own workshop: its own git repo, never part of the template
+/workshop/
+
+# Local issue notes (docs/agents/issue-tracker.md)
+/.scratch/
+
+# Written when the test workshop or the starter is run by hand
+tests/workshop/reference/
+templates/workshop/reference/
+tests/workshop/projects/**/preview_*.png
+tests/workshop/projects/**/*.stl
+tests/workshop/projects/**/*.step
+templates/workshop/projects/**/preview_*.png
+templates/workshop/projects/**/*.stl
+templates/workshop/projects/**/*.step
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.tmp
+.DS_Store
+Thumbs.db
+.claude/worktrees/
+.claude/settings.local.json

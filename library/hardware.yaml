@@ -1,0 +1,361 @@
+# Hardware parts are fastened with: the shared entries that ship with the
+# template. Your own go in workshop/library/hardware.yaml, in the same format.
+# The only source of truth for these dimensions; loaded by
+# lib/partkit/library.py (`partkit.library.get(id)`). Entry fields are the
+# same as in devices.yaml (id, kind, name, imperial, source, url, date,
+# measured_with, dimensions, notes).
+#
+# A new size of an existing kind is a new entry here: no code.
+#
+# countersunk_screw (lib/partkit/kinds/countersunk_screw.py)
+#   hole (what the cutter makes):
+#     clearance_d   through hole
+#     csk_d         countersink diameter at the head's top
+#     csk_angle     countersink included angle (90 = 45 deg per side; keep
+#                   <= 90 if the part may print with the head side down)
+#   screw (what the dummy is):
+#     thread_d, head_d, length
+#
+# washer_head_screw (lib/partkit/kinds/washer_head_screw.py)
+#   hole:
+#     clearance_d   through hole
+#     seat_d        flat seat the washer bears on; >= washer_d
+#     driver_d      counterbore the nut driver goes down; >= driver OD + 3
+#                   (a 45 deg step joins seat_d to driver_d)
+#   screw:
+#     thread_d, washer_d, head_h (washer + hex), length
+#
+# machine_screw (lib/partkit/kinds/machine_screw.py), pan head
+#   hole:
+#     clearance_d   through hole (the screw passes through)
+#     pilot_d       hole the screw threads itself into, in printed plastic
+#   screw:
+#     thread_d, head_d, head_h, length
+#
+# cable_gland (lib/partkit/kinds/cable_gland.py), threaded gland + lock nut
+#   hole_d          panel hole
+#   thread_len      thread length; max_panel = the thickest panel it clamps
+#   body_af, outside_h   hex body across flats; height outside the panel (with dome nut)
+#   nut_af, nut_h   lock nut across flats and thickness (inside the panel)
+#   cable_min, cable_max   cable diameters it seals
+#
+# heat_set_insert (lib/partkit/kinds/heat_set_insert.py), brass insert
+# pressed in with a soldering iron:
+#   hole_d          printed hole (the maker's recommended size)
+#   insert_d, insert_len, thread_d   the insert itself
+#   relief          extra hole depth past the insert for displaced plastic
+#   min_wall        plastic to leave around the hole (sets a boss's size)
+#
+# wall_anchor: notes only (no cutter); the advice for choosing what goes
+# into the wall behind a part.
+#
+# Values marked estimated are nominal catalogue sizes, not measured; the
+# hole sizes are ones that printed well on a Prusa MK3 (0.4 mm nozzle).
+
+entries:
+  - id: screw.drywall.6
+    kind: countersunk_screw
+    name: "#6 drywall screw (bugle head)"
+    imperial: "#6"
+    source: estimated
+    url: null
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      clearance_d: 5.0          # the shared #6-#10 hole
+      csk_d: 10.0
+      csk_angle: 90
+      thread_d: {value: 3.5, note: nominal; measure with calipers}
+      head_d: {value: 8.4, note: nominal bugle head; measure with calipers}
+      length: {value: 32, note: "1-1/4 in, a common drywall length"}
+    notes: >-
+      One 5.0 mm hole with a 10 mm / 90 deg countersink fits #6 drywall and
+      #8 or #10 wood screws: the default for indoor wall mounts. Use wall
+      anchors (anchor.drywall) in plasterboard for anything heavier than a fob.
+
+  - id: screw.wood.8
+    kind: countersunk_screw
+    name: "#8 wood / decking screw (flat head)"
+    imperial: "#8"
+    source: estimated
+    url: null
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      clearance_d: 5.0
+      csk_d: 10.0
+      csk_angle: 90
+      thread_d: {value: 4.2, note: nominal; measure with calipers}
+      head_d: {value: 8.2, note: nominal flat head; measure with calipers}
+      length: {value: 32, note: "1-1/4 in"}
+    notes: Same hole as screw.drywall.6 and screw.wood.10.
+
+  - id: screw.wood.10
+    kind: countersunk_screw
+    name: "#10 wood / decking screw (flat head)"
+    imperial: "#10"
+    source: estimated
+    url: null
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      clearance_d: 5.0
+      csk_d: 10.0
+      csk_angle: 90
+      thread_d: {value: 4.8, note: nominal; measure with calipers}
+      head_d: {value: 9.5, note: nominal flat head; measure with calipers}
+      length: {value: 38, note: "1-1/2 in"}
+    notes: Same hole as screw.drywall.6 and screw.wood.8.
+
+  - id: screw.teks.9
+    kind: washer_head_screw
+    name: "Teks #9 x 1 in sharp point roofing screw (1/4 in hex washer head)"
+    imperial: "#9 x 1in"
+    source: estimated
+    url: null
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      clearance_d: 5.0
+      seat_d: 15.0              # >= the bonded sealing washer
+      driver_d: 17.0            # 1/4 in nut driver OD + 3 mm
+      thread_d: {value: 4.5, note: nominal; measure with calipers}
+      washer_d: {value: 12.7, note: "bonded sealing washer, nominal; measure with calipers"}
+      head_h: {value: 5.5, note: "washer + hex, nominal; measure with calipers"}
+      length: {value: 25.4, note: 1 in}
+    notes: >-
+      Driven with a 1/4 in nut driver: a counterbore just big enough for the
+      head leaves no room for the driver, hence driver_d. Leave >= 4 mm of
+      plastic under the seat; a 1 in screw then goes ~21 mm into the wall.
+      For metal siding or framing (self-drilling). In a face-down print the
+      seat is a ceiling: the cutter adds stepped bridge layers.
+
+  - id: anchor.drywall
+    kind: wall_anchor
+    name: Drywall anchors (plastic or self-drilling)
+    source: estimated
+    url: null
+    date: 2026-10-30
+    measured_with: null
+    notes: >-
+      Plasterboard: use plastic or self-drilling anchors for anything heavier
+      than a key fob (a 250 g speaker plus a cable pull needs them). Wood or studs: drive the screw directly, pilot ~3 mm. Metal
+      siding or framing: Teks self-drilling screws (screw.teks.9). The part's
+      hole does not change: the anchor is in the wall, the screw passes
+      through the part's clearance hole.
+
+  - id: screw.m3.pan.8
+    kind: machine_screw
+    name: M3 x 8 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      clearance_d: 3.4          # ISO 273 medium
+      pilot_d: {value: 2.6, source: estimated, note: "threads into PETG; 2.5 tighter, 2.7 looser. Tune on a test post"}
+      thread_d: 3.0
+      head_d: 5.6
+      head_h: 2.4
+      length: 8
+    notes: >-
+      Boards onto printed posts: the screw cuts its own thread in a pilot_d
+      hole. Snug it, don't crank it; a stripped post takes a #4 (2.9 mm)
+      self-tapping screw instead. Heat-set inserts need a different hole.
+
+  - id: screw.m3.pan.10
+    kind: machine_screw
+    name: M3 x 10 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      clearance_d: 3.4
+      pilot_d: {value: 2.6, source: estimated, note: "threads into PETG; 2.5 tighter, 2.7 looser. Tune on a test post"}
+      thread_d: 3.0
+      head_d: 5.6
+      head_h: 2.4
+      length: 10
+    notes: Lids, through a 2.5-3 mm plate into a printed boss (~7 mm of thread).
+
+  - id: gland.pg7
+    kind: cable_gland
+    name: PG7 nylon cable gland with lock nut (IP68 type)
+    source: spec
+    url:
+      - https://www.digikey.my/en/products/detail/alpha-wire/PPC7-BK080/8552688
+      - https://www.obo-bettermann.com/en-xi/products/cable-gland-pg-thread-set-with-locknut-light-grey-pg-7-no-light-grey-ral-7035-2024655.html
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      hole_d: {value: 12.7, note: "12.5 mm panel hole per the spec, +0.2 because printed holes shrink"}
+      thread_len: 8.0
+      max_panel: {value: 5.0, source: estimated, note: "thread length minus a full lock nut"}
+      body_af: {value: 15.0, note: "OBO WAF 1; other brands 14-17"}
+      outside_h: {value: 20.0, source: estimated, note: "hex body plus dome nut, typical nylon PG7"}
+      nut_af: {value: 19.0, note: "OBO WAF 2 (the lock nut); other brands smaller"}
+      nut_h: {value: 5.0, note: "Essentra PG7 lock nut"}
+      cable_min: {value: 3.0, source: estimated, note: "typical PG7 seal range 3-6.5 mm"}
+      cable_max: {value: 6.5, source: estimated, note: "typical PG7 seal range 3-6.5 mm"}
+    notes: >-
+      Hex and lock nut sizes vary by brand: check yours before printing.
+      Print the panel flat so the hole is round (a teardrop leaks at the peak).
+
+  - id: screw.m3.pan.6
+    kind: machine_screw
+    name: M3 x 6 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      clearance_d: 3.4
+      pilot_d: {value: 2.6, source: estimated, note: "threads into PETG; 2.5 tighter, 2.7 looser. Tune on a test post"}
+      thread_d: 3.0
+      head_d: 5.6
+      head_h: 2.4
+      length: 6
+    notes: A 1.6 mm board onto a printed post (4.4 mm of thread in the post).
+
+  - id: screw.m3.pan.16
+    kind: machine_screw
+    name: M3 x 16 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      clearance_d: 3.4
+      pilot_d: {value: 2.6, source: estimated, note: "threads into PETG"}
+      thread_d: 3.0
+      head_d: 5.6
+      head_h: 2.4
+      length: 16
+    notes: A 30 mm fan (10 mm frame) through a 3 mm wall, with an M3 nut behind the fan.
+
+  - id: screw.m4.pan.12
+    kind: machine_screw
+    name: M4 x 12 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      clearance_d: 4.5          # ISO 273 medium
+      pilot_d: {value: 3.5, source: estimated, note: "threads into PETG"}
+      thread_d: 4.0
+      head_d: 8.0
+      head_h: 3.1
+      length: 12
+    notes: >-
+      With an M4 washer through a 6 mm wall into an 8 mm deep tapped hole
+      (5.2 mm of thread): the gearbox flange of the 17HS19 MG motors.
+
+  - id: screw.m4.pan.25
+    kind: machine_screw
+    name: M4 x 25 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-11-09
+    measured_with: null
+    dimensions:
+      clearance_d: 4.5          # ISO 273 medium
+      pilot_d: {value: 3.5, source: estimated, note: "threads into PETG"}
+      thread_d: 4.0
+      head_d: 8.0
+      head_h: 3.1
+      length: 25
+    notes: >-
+      Through a 16 mm part with an M4 nylon-insert lock nut (7 mm across
+      flats, 5 mm thick) and a washer each side: 16 + 2 x 0.8 + 5 leaves
+      ~2 mm of thread past the nut.
+
+  - id: screw.m4.pan.30
+    kind: machine_screw
+    name: M4 x 30 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-11-09
+    measured_with: null
+    dimensions:
+      clearance_d: 4.5          # ISO 273 medium
+      pilot_d: {value: 3.5, source: estimated, note: "threads into PETG"}
+      thread_d: 4.0
+      head_d: 8.0
+      head_h: 3.1
+      length: 30
+    notes: >-
+      Through a 20 mm part with an M4 nylon-insert lock nut (7 mm across
+      flats, 5 mm thick) and a washer each side: 20 + 2 x 0.8 + 5 leaves
+      ~3.4 mm of thread past the nut.
+
+  - id: stud.m8.50
+    kind: machine_screw
+    name: M8 x 50 stainless threaded stud (threaded rod), with two M8 nuts and washers
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/4032/
+    date: 2026-11-10
+    measured_with: null
+    dimensions:
+      clearance_d: 8.4          # ISO 273 fine; 5/16 in (7.94) passes too
+      pilot_d: {value: 6.8, note: "M8 tap drill; not for threading into plastic"}
+      thread_d: 8.0
+      head_d: {value: 13.0, note: "no head: the M8 nut (13 mm across flats) that clamps the part"}
+      head_h: {value: 6.5, note: "M8 nut thickness (ISO 4032)"}
+      length: 50
+    notes: >-
+      A part clamped between two nuts with washers on a threaded stud: a 16 mm
+      part + 2 x 1.6 washers + 2 x 6.5 nuts = 32 mm, leaving ~18 mm to thread
+      into what it mounts on (thread-locker on that end). 5/16-18 threaded
+      rod and nuts pass the 8.4 mm hole too.
+
+  - id: screw.m2.pan.4
+    kind: machine_screw
+    name: M2 x 4 pan head machine screw (ISO 7045)
+    source: spec
+    url: https://www.fasteners.eu/standards/ISO/7045/
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      clearance_d: 2.4          # ISO 273 medium
+      pilot_d: {value: 1.6, source: estimated, note: "threads into PETG; a small self-tapping screw also works"}
+      thread_d: 2.0
+      head_d: 4.0
+      head_h: 1.6
+      length: 4
+    notes: Small modules (an OLED) onto short printed posts.
+
+  - id: insert.m3
+    kind: heat_set_insert
+    name: M3 heat-set insert, standard length (5.7 mm)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      hole_d: {value: 4.0, note: "the usual maker's chart value for M3 x 5.7; check the bag"}
+      insert_d: 4.6
+      insert_len: 5.7
+      thread_d: {value: 3.0, source: spec, note: M3}
+      relief: 1.0
+      min_wall: 1.6
+    notes: >-
+      Lids that come off often: an M3 x 8 through a 3 mm lid gives 5 mm of
+      thread. Press in with the iron at ~220-240 C for PETG, stop flush.
+
+  - id: insert.m4
+    kind: heat_set_insert
+    name: M4 heat-set insert, standard length (8.1 mm)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      hole_d: {value: 5.6, note: "the usual maker's chart value for M4 x 8.1; check the bag"}
+      insert_d: 6.3
+      insert_len: 8.1
+      thread_d: {value: 4.0, source: spec, note: M4}
+      relief: 1.0
+      min_wall: 1.7
+    notes: Bolting a part to a mount from behind; the bolt length is up to the mount.

@@ -1,0 +1,343 @@
+# Devices parts are designed around: the shared entries that ship with the
+# template. Your own devices go in workshop/library/devices.yaml, in the same
+# format; an id may appear only once across both. The only source of truth
+# for these dimensions; loaded by lib/partkit/library.py
+# (`partkit.library.get(id)`). Which parts use an entry is not stored here:
+# workshop/reference/devices.md lists it, found from the part scripts.
+#
+# Entry fields (every library file uses the same ones):
+#   id            dotted, stable; never rename once a part uses it
+#   kind          which generator builds it (lib/partkit/kinds/<kind>.py)
+#   name          display name; `imperial` is an optional label (e.g. "#10")
+#   source        spec | measured | estimated: the default for every value
+#   url, date, measured_with   where the numbers came from
+#   dimensions    mm. A value is a number (it has the entry's `source`), or
+#                 {value, source, note} when that one value differs, e.g.
+#                 an estimate inside a spec entry.
+#   notes         advice and gotchas
+#
+# boxy_device frame (what `dimensions` and the dummy mean):
+#   width     across the device, left to right as mounted (x)
+#   length    along the device, bottom end to top end as mounted (y)
+#   thickness wall side (back) to room side (front) (z)
+#   corner_r  corner radius seen from the front (the |z edges)
+# Features are named spots on the device, located from the entry's `datum`:
+#   face          front | back | top | bottom | left | right
+#   from_top / from_bottom   mm along the length from that end; a number or
+#                 [lo, hi]. `feature(name)` gives it as `y` in the frame.
+#   from_centre   mm across the width from the centre line, + = right seen
+#                 from the front; a number or [lo, hi]. Given as `x`.
+#   null          a position not known yet (left out of `feature(name)`)
+#   source, note  as for dimensions
+#
+# panel_component (lib/partkit/kinds/panel_component.py): a jack, encoder or
+# switch mounted through a hole in an enclosure wall. Panel frame: origin
+# at the hole centre on the panel's OUTER face, +Z out of the panel.
+#   hole_d, or cut_w + cut_h       round hole, or rectangular cutout
+#   max_panel                      thickest wall it mounts in (nut thread, clips)
+#   recess_margin                  optional: thinner walls are made by a recess
+#                                  this much bigger than the hole, from inside
+#   body_w, body_h, body_d         envelope behind the panel; body_d is measured
+#                                  from the panel's OUTER face
+#   body_cx, body_cy               optional envelope centre offset from the hole
+#   front_w, front_h, front_t      bezel outside the panel (mount: front only)
+#   mount: back (through from inside, nut outside) | front (snaps in from outside)
+
+entries:
+  - id: device.aitrip.esp32_breakout_30p
+    kind: boxy_device
+    name: AITRIP ESP32 30-pin breakout board with a NodeMCU ESP32S plugged in
+    source: measured
+    url:
+      - https://www.amazon.com/dp/B0BNQ85GF3
+    date: 2026-11-07
+    measured_with: calipers, then a printed peg-frame test fit for the holes
+    dimensions:
+      # Measured 63.27 x 65.88 mm (rounded to 0.1). The listing gives 6.3 x 6.6 x 1 cm.
+      length: {value: 63.3, note: "along the ESP32 (USB end = bottom); measured 63.27"}
+      width: {value: 65.9, note: "across the ESP32, terminal rows on these two edges; measured 65.88"}
+      thickness: {value: 24, source: estimated, note: "PCB underside to the top of the ESP32 board and its USB port, ESP32 plugged in"}
+      corner_r: {value: 1.0, source: estimated, note: square-ish PCB corners}
+      pcb_t: {value: 1.6, source: spec}
+      hole_d: {value: 2.85, note: "inside jaws on small holes read low; probably 3.0 (M3)"}
+      underside_clear: {value: 3.0, source: estimated, note: "through-hole pins and solder below the PCB"}
+      usb_height: {value: 15.0, source: estimated, note: "PCB underside to the centre of the ESP32's USB port"}
+    datum: Bottom end (the ESP32's USB end), centre line, on the PCB underside.
+    features:
+      # Peg-frame test 2026-11-07 (+0.4 frame): holes 60.4 across x 57.9 along,
+      # i.e. centres 2.7 mm in from each end. The caliper reading (1.5 mm to the hole edge) gave 60.0 x 57.5.
+      hole_bl: {from_bottom: 2.7, from_centre: -30.2, face: back, note: "peg-frame test fit, 60.4 x 57.9 spacing"}
+      hole_br: {from_bottom: 2.7, from_centre: 30.2, face: back, note: "peg-frame test fit, 60.4 x 57.9 spacing"}
+      hole_tl: {from_top: 2.7, from_centre: -30.2, face: back, note: "peg-frame test fit, 60.4 x 57.9 spacing"}
+      hole_tr: {from_top: 2.7, from_centre: 30.2, face: back, note: "peg-frame test fit, 60.4 x 57.9 spacing"}
+      usb: {from_bottom: 0, from_centre: 0, face: bottom, source: estimated, note: "ESP32 USB port, on the board's bottom end"}
+      dc_jack: {from_bottom: null, from_centre: null, face: null, source: estimated, note: "barrel jack for the 12 V input; position not known yet"}
+    notes: >-
+      Screw terminals run along both long (width) edges with the wire entries
+      facing outward, so leave ~12 mm for wires beyond those edges. The ESP32's
+      EN and BOOT buttons sit beside its USB port.
+
+  - id: device.hibctr.l298n
+    kind: boxy_device
+    name: hiBCTR L298N dual H-bridge motor driver (red, with heatsink)
+    source: measured
+    url:
+      - https://www.amazon.com/dp/B0DSZGNZ98
+      - https://littlebirdelectronics.com.au/products/l298n-dual-h-bridge-motor-driver-board
+    date: 2026-11-07
+    measured_with: calipers, then a printed peg-frame test fit for the holes
+    dimensions:
+      length: {value: 42.7, note: "power-terminal edge to heatsink edge; measured 42.67"}
+      width: {value: 42.2, note: "OUT A edge to OUT B edge; measured 42.17"}
+      thickness: {value: 30, source: estimated, note: "PCB underside to the heatsink top; listings say 27-30 mm"}
+      corner_r: {value: 1.0, source: estimated, note: square PCB corners}
+      pcb_t: {value: 1.6, source: spec}
+      hole_d: {value: 2.75, note: "inside jaws on small holes read low; L298N boards usually have 3 mm holes"}
+      underside_clear: {value: 3.0, source: estimated, note: "through-hole pins and solder below the PCB"}
+    datum: Bottom end (the edge with the 12V/GND/5V terminal and the IN1-IN4 header), centre line, on the PCB underside.
+    features:
+      # Peg-frame test 2026-11-07 (+1.6 frame): holes 37.0 across x 37.5 along,
+      # i.e. centres 2.6 mm in from each end. The caliper reading (1.8-2.19 mm to the hole edge) gave 35.4 x 35.9.
+      hole_bl: {from_bottom: 2.6, from_centre: -18.5, face: back, note: "peg-frame test fit, 37.0 x 37.5 spacing"}
+      hole_br: {from_bottom: 2.6, from_centre: 18.5, face: back, note: "peg-frame test fit, 37.0 x 37.5 spacing"}
+      hole_tl: {from_top: 2.6, from_centre: -18.5, face: back, note: "peg-frame test fit, 37.0 x 37.5 spacing"}
+      hole_tr: {from_top: 2.6, from_centre: 18.5, face: back, note: "peg-frame test fit, 37.0 x 37.5 spacing"}
+      power_terminal: {from_bottom: 0, face: bottom, source: spec, note: "12V / GND / 5V screw terminal, wire entries facing out of the bottom edge"}
+      out_a: {from_bottom: [10, 30], face: left, source: estimated, note: "OUT1/OUT2 terminal on the left edge"}
+      out_b: {from_bottom: [10, 30], face: right, source: estimated, note: "OUT3/OUT4 terminal on the right edge"}
+    notes: >-
+      Terminals face out of three edges (bottom, left, right): leave ~12 mm for
+      wires beyond each. At ~1 A for a few seconds at a time it barely warms.
+
+  - id: device.wago.221_413
+    kind: boxy_device
+    name: WAGO 221-413 lever nut (3 conductors)
+    source: spec
+    url:
+      - https://aurora2.versantus.co.uk/sites/default/files/221-413.pdf
+      - https://octopart.com/ja/part/wago/221-413
+    date: 2026-10-30
+    measured_with: null
+    dimensions:
+      length: {value: 18.6, note: "along the wires (WAGO's depth; a later datasheet says 18.8)"}
+      width: {value: 18.7, note: "across the three levers (18.8 in a later datasheet)"}
+      thickness: {value: 8.3, note: "levers closed (8.6 in a later datasheet)"}
+      corner_r: {value: 1.0, source: estimated, note: rounded housing corners}
+    datum: Wire-entry end, centre line, on the underside (levers up).
+    features:
+      levers: {face: front, source: spec, note: The orange levers open upward; leave room above to lift them.}
+    notes: >-
+      Lies flat with the levers up and the wires entering from one end.
+      Datasheet sizes differ by up to 0.3 mm between revisions.
+
+  - id: device.stepperonline.17hs19_1684s_mg5
+    kind: boxy_device
+    name: StepperOnline 17HS19-1684S-MG5 NEMA 17 stepper with 5:1 MG planetary gearbox
+    source: spec
+    url:
+      - https://www.omc-stepperonline.com/nema-17-stepper-motor-bipolar-l-48mm-w-gear-ratio-5-1-mg-series-planetary-gearbox-17hs19-1684s-mg5
+      - https://www.omc-stepperonline.com/image/catalog/dimensions/17HS19-1684S-MG5_Dimension.svg
+      - https://files.omc-stepperonline.com/17HS19-1684S-MG5_Full_Datasheet.pdf
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      length: {value: 88, note: "gearbox output face to the motor's rear end: gearbox 40 +-1 plus motor 48 max"}
+      width: {value: 42, note: "square frame (gearbox and motor)"}
+      thickness: {value: 42, note: "square frame"}
+      corner_r: {value: 0, note: "the dummy is a plain box; the frame's own corners are trimmed (to a 54 mm circle on the gearbox)"}
+      gearbox_len: 40
+      motor_len: 48
+      boss_d: {value: 25, note: "pilot boss on the output face, h7 (0 / -0.025)"}
+      boss_h: 2
+      collar_d: {value: 10, note: "shaft collar standing on the boss"}
+      collar_h: {value: 1.5, source: estimated, note: "scaled from the drawing (not dimensioned)"}
+      shaft_d: {value: 8, note: "0 / -0.012"}
+      shaft_len: {value: 21.5, note: "+-1, from the output face"}
+      key_w: 3
+      key_len: 14
+      flange_bolt_circle: {value: 35, note: "4 tapped holes on the two axes through the shaft (0, 90, 180, 270 deg), not the diagonals"}
+      flange_thread_d: {value: 4, note: M4}
+      flange_thread_depth: 8
+      cable_from_rear: {value: 3.3, source: estimated, note: "the leads leave one side face 2-5 mm from the rear end (scaled from the drawing)"}
+    properties:
+      gear_ratio: 5
+      max_permissible_torque_nm: 9.0
+      holding_torque_nm_without_gearbox: 0.52
+    datum: Output face (y = 0, where the boss stands), centre line across the width (x = 0), on the back side face (z = 0). The shaft axis is at x = 0, z = thickness / 2.
+    features:
+      shaft: {from_bottom: 0, from_centre: 0, face: bottom, note: "8 mm keyed output shaft, 21.5 mm long, M3 x 10 tapped centre hole in its end"}
+      leads: {from_top: [2, 5], face: left, source: estimated, note: "400 mm leads leave one side face near the rear end; the gearbox bolts on in 90 deg steps, so turn the motor until they face up or down"}
+    notes: >-
+      Nothing but the output face carries load: bolt it to a wall with 4 x M4
+      into the gearbox's tapped holes (8 mm deep: screw length = wall + washer
+      + 6 at most) and let the Ø25 boss locate it. StepperOnline's matching
+      steel bracket is ST-M12.
+
+  - id: device.espressif.esp32_devkitc_38p
+    kind: boxy_device
+    name: ESP32 DevKitC-style 38-pin board on female headers
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      length: {value: 55, note: "USB end to antenna end; typical specs say about 55 x 28"}
+      width: {value: 28, note: "across the pin rows; clones are 25.4-28.5"}
+      thickness: {value: 13, note: "perfboard top to the top of the module and USB port, plugged into female headers"}
+      corner_r: 1.0
+      usb_height: {value: 11, note: "perfboard top to the centre of the USB port, on female headers"}
+    datum: USB end (bottom), centre line, at the underside of its female headers (the perfboard's top face).
+    features:
+      usb: {from_bottom: 0, from_centre: 0, face: bottom, note: "USB port (micro-USB or USB-C), centred on the USB end"}
+    notes: The EN and BOOT buttons sit beside the USB port.
+
+  - id: device.bigtreetech.tmc2209_v13
+    kind: boxy_device
+    name: TMC2209 V1.3 stepper driver (StepStick) with heatsink, on female headers
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      length: {value: 20.3, note: "StepStick footprint 0.8 in (spec says about 20 x 16)"}
+      width: {value: 15.2, note: "StepStick footprint 0.6 in"}
+      thickness: {value: 19, note: "perfboard top to the heatsink top, on female headers (spec: about 19)"}
+      corner_r: 0.5
+    datum: Pin-1 end (bottom), centre line, at the underside of its female headers (the perfboard's top face).
+    notes: Usually the tallest part on a controller board; keep it in a fan's airflow.
+
+  - id: device.generic.perfboard_50x70
+    kind: boxy_device
+    name: 50 x 70 mm double-sided perfboard (prototype PCB)
+    source: spec
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      length: {value: 70, note: listing size}
+      width: {value: 50, note: listing size}
+      thickness: {value: 1.6, note: listing size}
+      corner_r: {value: 0.5, source: estimated}
+      hole_d: {value: 3.0, source: estimated, note: "corner mounting holes; many 5 x 7 boards have 2.0-3.0 mm holes"}
+      underside_clear: {value: 2.0, source: estimated, note: "solder joints and clipped leads below the board"}
+    datum: Bottom end (a 50 mm edge), centre line, on the underside.
+    features:
+      hole_bl: {from_bottom: 2.5, from_centre: -22.5, face: back, source: estimated, note: "corner hole centre 2.5 mm in from both edges"}
+      hole_br: {from_bottom: 2.5, from_centre: 22.5, face: back, source: estimated, note: "corner hole centre 2.5 mm in from both edges"}
+      hole_tl: {from_top: 2.5, from_centre: -22.5, face: back, source: estimated, note: "corner hole centre 2.5 mm in from both edges"}
+      hole_tr: {from_top: 2.5, from_centre: 22.5, face: back, source: estimated, note: "corner hole centre 2.5 mm in from both edges"}
+
+  - id: device.generic.oled_1_3in_i2c
+    kind: boxy_device
+    name: 1.3 in 128 x 64 OLED module (SH1106, 4-pin I2C)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      length: {value: 33.5, note: "header edge (top) to the bottom edge; the spec says about 35 x 33"}
+      width: {value: 35.4}
+      thickness: {value: 2.6, note: "PCB plus the parts on its back, not the glass or the header pins"}
+      glass_t: {value: 1.6, note: "display glass standing proud of the PCB front"}
+      corner_r: 0.5
+      hole_d: {value: 3.0, note: "corner mounting holes"}
+    datum: Header edge (top) is +y; the frame's y = 0 is the bottom edge, x = 0 the centre line, z = 0 the PCB's back.
+    features:
+      active_area: {from_top: [7.5, 22.2], from_centre: [-14.71, 14.71], face: front, note: "128 x 64 pixel area, 29.42 x 14.7 per the SH1106 1.3 in panel spec; its place on the PCB is estimated"}
+      glass: {from_top: [5.0, 28.0], from_centre: [-17.25, 17.25], face: front, note: "glass outline; keep supports off it"}
+      hole_tl: {from_top: 2.0, from_centre: -15.2, face: back}
+      hole_tr: {from_top: 2.0, from_centre: 15.2, face: back}
+      hole_bl: {from_bottom: 2.0, from_centre: -15.2, face: back}
+      hole_br: {from_bottom: 2.0, from_centre: 15.2, face: back}
+      header: {from_top: 1.5, from_centre: [-5.1, 5.1], face: back, note: "4-pin header (GND VCC SCL SDA), pins out of the back"}
+    notes: Mounts glass-forward against the inside of a front panel, the PCB corners on short posts.
+
+  - id: device.generic.fan_3010
+    kind: boxy_device
+    name: 30 x 30 x 10 mm fan (3010)
+    source: spec
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    dimensions:
+      width: {value: 30, note: standard 30 mm frame}
+      length: 30
+      thickness: 10
+      corner_r: {value: 1.5, source: estimated}
+      hole_spacing: {value: 24, note: "corner holes, centre to centre"}
+      hole_d: {value: 3.3, source: estimated, note: "through the frame, for M3"}
+      blade_d: {value: 28, source: estimated, note: "swept circle; sizes the grille"}
+    datum: Centre line across, bottom edge y = 0, intake face z = 0.
+    notes: Fastens with M3 x 16 screws through the panel and the frame, nuts on the far side.
+
+  - id: device.generic.ky040_encoder
+    kind: panel_component
+    name: KY-040 rotary encoder module (EC11 with push switch)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    mount: back
+    dimensions:
+      hole_d: {value: 7.5, note: "M7 bushing (the spec's 7.5 mm hole)"}
+      max_panel: {value: 5.0, note: "bushing thread less the nut"}
+      body_w: {value: 19, note: "PCB width"}
+      body_h: {value: 38, note: "26 mm PCB plus the right-angle header and its plug"}
+      body_d: {value: 14, note: "panel outer face to the back of the PCB parts (spec: about 11 behind the panel)"}
+      body_cy: {value: -11, note: "envelope centre from the shaft, toward the header end (the shaft is 8 mm from the PCB's far end)"}
+    datum: Shaft centre on the panel's outer face; +Y in the panel frame points from the header end toward the shaft end.
+    notes: Leave room for the knob (about 15 mm across) outside the panel.
+
+  - id: device.generic.dc_jack_5521_panel
+    kind: panel_component
+    name: 5.5 x 2.1/2.5 mm DC barrel panel jack (threaded, nut outside)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    mount: back
+    dimensions:
+      hole_d: {value: 11.0, note: "spec: usually 8 to 12, check your jack's thread (DC-022 style shown)"}
+      max_panel: {value: 5.0}
+      body_w: {value: 13, note: "body and inner nut"}
+      body_h: 13
+      body_d: {value: 23, note: "panel outer face to the solder tags (spec: about 20 behind the panel)"}
+    datum: Hole centre on the panel's outer face.
+
+  - id: device.switchcraft.112bx
+    kind: panel_component
+    name: Switchcraft 112BX 1/4 in mono jack (enclosed)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    mount: back
+    dimensions:
+      hole_d: {value: 9.5, note: "3/8 in bushing"}
+      max_panel: {value: 4.0, note: "short bushing"}
+      body_w: {value: 17, note: "frame and solder lugs"}
+      body_h: 14
+      body_d: {value: 28, note: "panel outer face to the lugs (spec: about 25 behind the panel)"}
+    datum: Hole centre on the panel's outer face.
+
+  - id: device.generic.kcd1_rocker
+    kind: panel_component
+    name: KCD1 rocker switch (21 x 15 mm bezel, snap-in)
+    source: estimated
+    url: null
+    date: 2026-11-07
+    measured_with: null
+    mount: front
+    dimensions:
+      cut_w: {value: 19, note: "spec: cutout about 19 x 13"}
+      cut_h: 13
+      max_panel: {value: 2.0, note: "snap clips; typical KCD1 panels are 1-2 mm"}
+      recess_margin: {value: 2.0, note: "room around the cutout for the clips to spring open"}
+      body_w: {value: 18.6, note: "passes through the cutout"}
+      body_h: 12.6
+      body_d: {value: 18, note: "bezel back to the terminal tips (spec: about 18 behind the panel)"}
+      front_w: 21
+      front_h: 15
+      front_t: {value: 5, note: "bezel plus rocker"}
+    datum: Cutout centre on the panel's outer face; cut_w along the panel frame's X.
+    notes: Pushed in from outside until the clips snap behind the panel.

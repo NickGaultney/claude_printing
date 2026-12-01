@@ -1,0 +1,28 @@
+# Test printer: the prusa_mk3 base as shipped, with the two empty calibration
+# entries a new workshop starts with.
+
+base: prusa_mk3
+
+calibration_log:
+  - material: PLA
+    date: null
+    filament: null
+    coupon: coupon
+    measured_with: null
+    peg: {snug: null, slides: null}
+    slide: {snug: null, slides: null}
+    holes: {v3: null, v5: null, v8: null, s3: null, s5: null, s8: null}
+    csk: null
+    teks: null
+    notes: null
+  - material: PETG
+    date: null
+    filament: null
+    coupon: coupon
+    measured_with: null
+    peg: {snug: null, slides: null}
+    slide: {snug: null, slides: null}
+    holes: {v3: null, v5: null, v8: null, s3: null, s5: null, s8: null}
+    csk: null
+    teks: null
+    notes: null

@@ -1,0 +1,5 @@
+# My own devices. Same format as the template's library/devices.yaml (its
+# header lists the fields and each kind's dimensions). An id must not repeat
+# one in the shared library. /add-to-library writes here.
+
+entries: []

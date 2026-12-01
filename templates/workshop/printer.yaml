@@ -1,0 +1,46 @@
+# My printer: a base profile from the template (library/printers/<base>.yaml)
+# plus what differs on my machine. Any key here overrides the same key in the
+# base (dicts merge key by key), for example a measured clearance:
+#
+#   materials:
+#     PLA:
+#       fits:
+#         slide: {clearance: 0.25, source: measured, date: 2026-12-01, filament: eSun}
+#
+# For a printer with no base in library/printers/, drop `base:` and write a
+# complete profile here (copy a base file as the starting point).
+
+base: prusa_mk3
+
+# One entry per measured coupon (projects/calibration/coupon.py; how to
+# measure and report: projects/calibration/MEASURING.md). The first PLA and
+# PETG entries are empty, ready to fill in. When the filament changes,
+# print a new coupon and add a new entry (keep the old ones).
+#   date, filament (brand), coupon (part version), measured_with
+#   peg:   snug / slides = the smallest PEG clearance that goes in / turns freely
+#   slide: snug / slides = the same for the SLIDE notches
+#   holes: measured diameters (mm) of the vertical (v) and sideways (s) holes
+#   csk:   does a #8/#10 head sit flush?   teks: does the head seat, bridge clean?
+calibration_log:
+  - material: PLA
+    date: null
+    filament: null
+    coupon: coupon
+    measured_with: null
+    peg: {snug: null, slides: null}
+    slide: {snug: null, slides: null}
+    holes: {v3: null, v5: null, v8: null, s3: null, s5: null, s8: null}
+    csk: null
+    teks: null
+    notes: null
+  - material: PETG
+    date: null
+    filament: null
+    coupon: coupon
+    measured_with: null
+    peg: {snug: null, slides: null}
+    slide: {snug: null, slides: null}
+    holes: {v3: null, v5: null, v8: null, s3: null, s5: null, s8: null}
+    csk: null
+    teks: null
+    notes: null

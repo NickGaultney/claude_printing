@@ -1,0 +1,15 @@
+# Standard mounting interfaces a part can carry or attach to (1/4"-20 tripod
+# thread, GoPro fingers, French cleat, Gridfinity, DIN rail). The only source
+# of truth for these dimensions; loaded by lib/partkit/library.py
+# (`partkit.library.get(id)`).
+# Entry fields are the same as in devices.yaml (id, kind, name, imperial,
+# source, url, date, measured_with, dimensions, notes).
+#
+# Ids: interface.<family>.<size>, e.g. interface.tripod.quarter_20.
+# Each entry's `kind` needs a module in lib/partkit/kinds/ (its dimensions
+# are listed in that module's docstring and here, once the kind exists).
+# Use the published standard as `source: spec` and cite it in `url`.
+#
+# No entries yet: add the first one when a project needs it (/add-to-library).
+
+entries: []

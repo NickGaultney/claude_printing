@@ -1,0 +1,19 @@
+# Stock material a part fits around or onto (2020 aluminium extrusion,
+# dowels, pipe, lumber). The only source of truth for these dimensions;
+# loaded by lib/partkit/library.py (`partkit.library.get(id)`).
+# Entry fields are the same as in devices.yaml (id, kind, name, imperial,
+# source, url, date, measured_with, dimensions, notes). Your own go in
+# workshop/library/stock.yaml.
+#
+# Ids: stock.<family>.<size>, e.g. stock.extrusion.2020, stock.dowel.12.
+# Each entry's `kind` needs a module in lib/partkit/kinds/ (its dimensions
+# are listed in that module's docstring and here, once the kind exists).
+# Nominal sizes differ from actual ones (a 2x4 is 38 x 89 mm): record the
+# actual size, measured where possible, and the nominal name in `imperial`.
+#
+# round_shaft (lib/partkit/kinds/round_shaft.py), a plain round shaft a part
+# is pushed onto:
+#   diameter   shaft diameter
+#   engage     how far the shaft goes into the part
+
+entries: []

@@ -1,0 +1,95 @@
+# Base printer profile: Original Prusa MK3, as shipped with the template.
+# Loaded by lib/partkit/profile.py. All lengths in mm.
+#
+# Don't put your own machine's numbers here. workshop/printer.yaml says
+# `base: prusa_mk3` and overrides any key below with what you measured
+# (clearances from the calibration coupon, with `source: measured`, `date`,
+# `filament`, `measured_with`), plus its own `calibration_log`.
+#
+# Clearances are per side. Every value here is `source: estimated`: good
+# starting points for a 0.4 mm nozzle, not measurements.
+
+id: printer.prusa_mk3
+name: Original Prusa MK3
+nozzle_d: 0.4
+layer_height: 0.15          # every bridge layer is one layer of this height
+line_width: 0.45            # PrusaSlicer default extrusion width for a 0.4 nozzle
+first_layer_height: 0.2
+bed: {x: 250, y: 210, z: 210}
+
+# For reference only: no slicer files are produced.
+slicer: PrusaSlicer
+
+rules:
+  max_overhang_deg: 45      # from vertical; steeper down-facing slopes need supports
+  tessellation_allowance_deg: 2
+  brim_for_tall_parts: 5    # brim width for tall, thin parts standing on an end
+
+# Which material to pick when the user doesn't say.
+default_material:
+  indoor: PLA
+  outdoor: PETG             # sun, rain, heat (a car, a window sill)
+
+materials:
+  PLA:
+    use: Indoor parts. Stiff and accurate; softens around 55 C, so not for sun or heat.
+    min_wall: 2.5           # around pockets
+    min_wall_load: 3.0      # load-bearing cradle walls
+    fits:
+      trapped:
+        clearance: 0.3
+        depth_clearance: 0.3
+        crush_rib: 0.35       # how far each friction rib stands proud
+        crush_rib_width: 1.2
+        use: Device held in a pocket by the wall.
+        source: estimated
+      slide:
+        clearance: 0.3
+        depth_clearance: 0.5
+        use: Slide-in channel.
+        source: estimated
+      cradle:
+        clearance: 0.8
+        depth_clearance: 1.0
+        use: Drop-in cradle for larger devices.
+        source: estimated
+  PETG:
+    use: Outdoor parts and anything in sun or heat. Tougher than PLA, strings more.
+    min_wall: 2.5
+    min_wall_load: 3.0
+    fits:
+      trapped:
+        clearance: 0.3
+        depth_clearance: 0.3
+        crush_rib: 0.35
+        crush_rib_width: 1.2
+        use: Device held in a pocket by the wall.
+        source: estimated
+      slide:
+        clearance: 0.3
+        depth_clearance: 0.5
+        use: Slide-in channel.
+        source: estimated
+      cradle:
+        clearance: 0.8
+        depth_clearance: 1.0
+        use: Drop-in cradle for larger devices.
+        source: estimated
+  TPU:
+    use: Flexible parts (bumpers, grips, sleeves). Not calibrated until the first TPU project.
+    min_wall: 3.0           # thinner TPU walls flop
+    min_wall_load: 4.0
+    fits:
+      # Negative clearance = interference: the TPU stretches over the device.
+      stretch:
+        clearance: -0.4
+        use: Sleeve that stretches over the device and holds it by tension.
+        source: estimated
+      grip:
+        clearance: -0.1
+        use: Light grip that holds without stretching much.
+        source: estimated
+      bumper:
+        clearance: 0.0
+        use: Corner or edge bumper that just touches the device.
+        source: estimated

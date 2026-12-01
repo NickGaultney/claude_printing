@@ -1,0 +1,19 @@
+# Test devices (tests only). Same format as the template's library/devices.yaml.
+
+entries:
+  - id: device.test.fob
+    kind: boxy_device
+    name: Test fob (tests only)
+    source: spec
+    url: null
+    date: 2026-11-30
+    measured_with: null
+    dimensions:
+      length: 68
+      width: 26
+      thickness: 14
+      corner_r: {value: 2.0, source: estimated, note: "an estimate, so the caliper checklist has something to list"}
+    datum: Top end, on the centre line of the front face.
+    features:
+      led: {from_top: 7, face: front}
+    notes: A key-fob-sized box for the fixtures and samples.

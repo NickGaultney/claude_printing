@@ -1,0 +1,5 @@
+# My own screws, inserts and other hardware. Same format as the template's
+# library/hardware.yaml (its header lists each kind's dimensions). An id must
+# not repeat one in the shared library. /add-to-library writes here.
+
+entries: []
